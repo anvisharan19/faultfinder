@@ -1,0 +1,19 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Style check and tests, with a real PostgreSQL and Redis
+        run: docker compose run --rm --build tests
+      - name: Start the whole system
+        run: docker compose up -d --build --wait api worker shop customers
+      - name: Show logs if something failed
+        if: failure()
+        run: docker compose logs --tail 100
