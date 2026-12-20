@@ -93,6 +93,14 @@ def test_diagnosis_is_scored_and_the_answer_stays_hidden(client, send, monkeypat
     assert client.delete("/api/drill").status_code == 204
 
 
+def test_new_drill_waits_for_recovery(client, send, monkeypatch):
+    monkeypatch.setattr(main, "set_shop_fault", lambda fault: None)
+    send(*[{"status": 500}] * 30)
+    check()
+    assert client.get("/api/drill").json()["recovering"] is True
+    assert client.post("/api/drill", json={"fault": "bad_release"}).status_code == 409
+
+
 def test_drill_is_not_recorded_if_the_shop_is_down(client, sql, monkeypatch):
     monkeypatch.setattr(config, "SHOP_URL", "http://127.0.0.1:9")
     assert client.post("/api/drill", json={"fault": "bad_release"}).status_code == 502

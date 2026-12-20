@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-const H = 170, TOP = 14, BOTTOM = 24, LEFT = 46, RIGHT = 58;
+const H = 170, TOP = 14, BOTTOM = 24, LEFT = 66, RIGHT = 58;
 const clock = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const clockSec = (t) => new Date(t).toLocaleTimeString();
 

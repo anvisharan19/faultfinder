@@ -130,11 +130,12 @@ export default function App() {
           ) : (
             <>
               <h2>Break the demo shop</h2>
+              {drill.recovering && <p role="status">The shop is still recovering. This takes about a minute.</p>}
               <p>Choose a fault, or let FaultFinder pick one without telling you. The diagnosis never sees your choice.</p>
               <div className="buttons">
-                <button className="main" disabled={busy} onClick={() => act("drill", "POST", { fault: surprise() })}>Surprise me</button>
+                <button className="main" disabled={busy || drill.recovering} onClick={() => act("drill", "POST", { fault: surprise() })}>Surprise me</button>
                 {Object.entries(FAULTS).map(([id, label]) => (
-                  <button key={id} disabled={busy} onClick={() => act("drill", "POST", { fault: id })}>{label}</button>
+                  <button key={id} disabled={busy || drill.recovering} onClick={() => act("drill", "POST", { fault: id })}>{label}</button>
                 ))}
               </div>
             </>

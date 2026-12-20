@@ -190,11 +190,18 @@ def set_shop_fault(fault: str) -> None:
 def current_drill(conn: Db):
     """Says that a drill is running, but not which one."""
     row = conn.execute("SELECT started_at FROM drills WHERE ended_at IS NULL").fetchone()
-    return {"enabled": bool(config.SHOP_URL), "started_at": row and row["started_at"]}
+    return {"enabled": bool(config.SHOP_URL), "started_at": row and row["started_at"], "recovering": recovering(conn)}
+
+
+def recovering(conn) -> bool:
+    return bool(conn.execute(
+        "SELECT 1 FROM incidents WHERE service = 'demo-shop' AND resolved_at IS NULL LIMIT 1").fetchone())
 
 
 @app.post("/api/drill", status_code=201)
 def start_drill(body: DrillRequest, conn: Db):
+    if recovering(conn):  # otherwise the new fault would join the old incident and inherit its diagnosis
+        raise HTTPException(409, "Wait until the shop has recovered")
     try:
         conn.execute("INSERT INTO drills (fault, cause) VALUES (%s, %s)", (body.fault, FAULTS[body.fault]))
     except psycopg.errors.UniqueViolation as e:
