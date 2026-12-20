@@ -1,0 +1,72 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: faultfinder
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev-only}
+    ports: ["127.0.0.1:5433:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/create_test_db.sql:/docker-entrypoint-initdb.d/test.sql:ro
+    healthcheck: {test: pg_isready -U faultfinder, interval: 2s, retries: 30}
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes    # keeps waiting logs if Redis restarts
+    ports: ["127.0.0.1:6380:6379"]
+    volumes: [redisdata:/data]
+    healthcheck: {test: redis-cli ping, interval: 2s, retries: 30}
+
+  api:
+    build: .
+    image: faultfinder
+    environment: &env
+      DATABASE_URL: postgresql://faultfinder:${POSTGRES_PASSWORD:-dev-only}@postgres:5432/faultfinder
+      REDIS_URL: redis://redis:6379/0
+      INGEST_KEYS: ${INGEST_KEYS:-demo-shop:dev-only-key}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      SHOP_URL: http://shop:9000
+    ports: ["127.0.0.1:8090:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 3s
+      retries: 20
+
+  worker:
+    image: faultfinder
+    command: python -m app.worker
+    environment: *env
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+
+  shop:
+    image: faultfinder
+    command: uvicorn demo.shop:app --host 0.0.0.0 --port 9000 --no-access-log
+    environment: {MONITOR_URL: "http://api:8000", MONITOR_KEY: "${MONITOR_KEY:-dev-only-key}"}
+    depends_on:
+      api: {condition: service_healthy}
+
+  customers:
+    image: faultfinder
+    command: python -m demo.customers
+    environment: {SHOP_URL: "http://shop:9000"}
+    depends_on: [shop]
+
+  tests:    # docker compose run --rm --build tests
+    profiles: [test]
+    build: {context: ., target: test}
+    environment:
+      DATABASE_URL: postgresql://faultfinder:${POSTGRES_PASSWORD:-dev-only}@postgres:5432/faultfinder_test
+      REDIS_URL: redis://redis:6379/9
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+
+volumes:
+  pgdata:
+  redisdata:
