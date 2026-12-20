@@ -38,14 +38,22 @@ def redact(text: str) -> str:
 
 
 def collect_evidence(conn, incident: dict) -> list[str]:
-    """The most common bad requests around the time the incident opened."""
+    """The most common bad requests around the time the incident opened.
+
+    Anything from before the previous incident ended is left out, because it belongs to that problem.
+    """
+    start = conn.execute(
+        """SELECT greatest(%s::timestamptz - interval '60 seconds', max(resolved_at)) AS t FROM incidents
+           WHERE service = %s AND resolved_at <= %s""",
+        (incident["opened_at"], incident["service"], incident["opened_at"]),
+    ).fetchone()["t"]
     rows = conn.execute(
         """SELECT method, route, status, message, count(*) AS n, round(avg(latency_ms)) AS ms FROM logs
-           WHERE service = %s AND at > %s::timestamptz - interval '60 seconds'
+           WHERE service = %s AND at > %s
              AND at < %s::timestamptz + interval '60 seconds'
              AND CASE WHEN %s = 'slow' THEN latency_ms > %s ELSE status >= 500 END
            GROUP BY method, route, status, message ORDER BY n DESC, message LIMIT 12""",
-        (incident["service"], incident["opened_at"], incident["opened_at"], incident["rule"], config.MAX_P95_MS),
+        (incident["service"], start, incident["opened_at"], incident["rule"], config.MAX_P95_MS),
     ).fetchall()
     return [f"{r['n']}x {r['method']} {r['route']} -> {r['status']} in {r['ms']:.0f} ms: "
             f"{redact(r['message']) or '(no message)'}" for r in rows]

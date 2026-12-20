@@ -12,6 +12,7 @@ CHECK_EVERY = 5         # seconds between checks
 MIN_REQUESTS = 20       # fewer than this is too little to judge
 MAX_ERROR_RATE = 0.05   # 5% server errors
 MAX_P95_MS = 500.0      # 95% of requests should be faster than this
+CLOSE_AT = 0.5          # an incident closes only below half the limit, so it can't flicker open and shut
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")

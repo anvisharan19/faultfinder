@@ -78,6 +78,17 @@ def test_incident_opens_once_and_closes_after_recovery(client, send, sql):
     assert client.get("/api/incidents").json()[0]["resolved_at"]
 
 
+def test_incident_does_not_flicker_around_the_limit(client, send):
+    send(*[{"status": 500}] * 6, *[{}] * 94)
+    check()
+    send(*[{}] * 50)    # now 4%: below the 5% limit, but not clearly healthy yet
+    check()
+    assert client.get("/api/incidents").json()[0]["resolved_at"] is None
+    send(*[{}] * 100)   # now 2.4%
+    check()
+    assert client.get("/api/incidents").json()[0]["resolved_at"]
+
+
 def test_diagnosis_is_scored_and_the_answer_stays_hidden(client, send, monkeypatch):
     monkeypatch.setattr(main, "set_shop_fault", lambda fault: None)
     assert client.post("/api/drill", json={"fault": "database_down"}).status_code == 201
@@ -91,6 +102,17 @@ def test_diagnosis_is_scored_and_the_answer_stays_hidden(client, send, monkeypat
     assert (after["cause"], after["real_fault"]) == ("database", "database_down")
     assert client.get("/api/score").json() == [{"source": "rules", "total": 1, "correct": 1}]
     assert client.delete("/api/drill").status_code == 204
+
+
+def test_old_errors_are_not_blamed_for_a_new_incident(client, send, sql):
+    recent = (datetime.now(timezone.utc) - timedelta(seconds=20)).isoformat()
+    send(*[{"status": 500, "message": "TypeError: old bug", "at": recent}] * 40)
+    sql("INSERT INTO incidents (service, rule, value, opened_at, resolved_at) VALUES "
+        "('demo-shop', 'error_rate', 1, now() - interval '20 seconds', now() - interval '10 seconds')")
+    send(*[{"status": 500, "message": "OperationalError: database refused"}] * 30)
+    check()
+    newest = client.get("/api/incidents").json()[0]
+    assert client.post(f"/api/incidents/{newest['id']}/diagnosis").json()["cause"] == "database"
 
 
 def test_new_drill_waits_for_recovery(client, send, monkeypatch):

@@ -2,14 +2,14 @@
 from app import config
 
 
-def find_problems(total: int, errors: int, p95_ms: float | None) -> dict[str, float]:
-    """Returns the broken rules and the value that broke each one."""
+def find_problems(total: int, errors: int, p95_ms: float | None, scale: float = 1) -> dict[str, float]:
+    """Returns the broken rules and the value that broke each one. scale=0.5 means half the usual limits."""
     if total < config.MIN_REQUESTS:
         return {}
     problems = {}
-    if errors / total > config.MAX_ERROR_RATE:
+    if errors / total > config.MAX_ERROR_RATE * scale:
         problems["error_rate"] = errors / total
-    if p95_ms is not None and p95_ms > config.MAX_P95_MS:
+    if p95_ms is not None and p95_ms > config.MAX_P95_MS * scale:
         problems["slow"] = p95_ms
     return problems
 
@@ -31,9 +31,10 @@ def check_services(conn) -> None:
                    DO UPDATE SET value = GREATEST(incidents.value, EXCLUDED.value)""",
                 (r["service"], rule, value),
             )
+        not_over = find_problems(r["total"], r["errors"], r["p95"], config.CLOSE_AT)
         if r["total"] >= config.MIN_REQUESTS:  # silence is not recovery, so a quiet service stays open
             conn.execute(
                 "UPDATE incidents SET resolved_at = now() "
                 "WHERE service = %s AND resolved_at IS NULL AND NOT rule = ANY(%s)",
-                (r["service"], list(problems)),
+                (r["service"], list(not_over)),
             )
