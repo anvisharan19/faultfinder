@@ -1,0 +1,63 @@
+:root {
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666; --line: #e2e2e2;
+  --series: #257de0; --good: #006c10; --bad: #b3261e; --band: #dc3c3d1f; --bench: #14273d; --bench-ink: #eef4fb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --line: #333333;
+    --series: #338ced; --good: #3fc653; --bad: #ff8a80; --band: #dc3c3d38; --bench: #16304d; --bench-ink: #eef4fb;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 30px; line-height: 1.2; letter-spacing: -0.02em; }
+h2 { font-size: 20px; }
+h3 { font-size: 17px; }
+.quiet { color: var(--ink-2); }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+.error { color: var(--bad); border: 1px solid currentColor; border-radius: 8px; padding: 10px 14px; }
+.status { font-size: 24px; font-weight: 600; }
+
+button { font: inherit; font-weight: 600; color: var(--ink); background: var(--surface); border: 1px solid var(--ink-2); border-radius: 8px; padding: 9px 16px; min-height: 44px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--series); }
+button:disabled { opacity: 0.6; cursor: wait; }
+:focus-visible { outline: 3px solid var(--series); outline-offset: 2px; }
+
+.bench { background: var(--bench); color: var(--bench-ink); border-radius: 14px; padding: 22px 24px; display: grid; gap: 10px; justify-items: start; }
+.bench button { background: transparent; color: var(--bench-ink); border-color: #7f97b3; }
+.bench button.main { background: var(--bench-ink); color: #14273d; border-color: var(--bench-ink); }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+
+.charts { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.chart { margin: 0; }
+figcaption { font-weight: 600; }
+.plot { position: relative; }
+svg { display: block; }
+.grid { stroke: var(--line); }
+.limit { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.trace { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.dot { fill: var(--series); stroke: var(--surface); stroke-width: 2; }
+.crosshair { stroke: var(--ink-2); }
+.incident-band { fill: var(--band); }
+.tick { fill: var(--ink-2); font-size: 12px; }
+.latest { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.tip { position: absolute; top: 18px; width: 170px; pointer-events: none; display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; box-shadow: 0 4px 14px #0003; }
+summary { cursor: pointer; color: var(--ink-2); padding: 6px 0; }
+.scroll { max-height: 260px; overflow: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 5px 12px 5px 0; border-bottom: 1px solid var(--line); }
+
+.title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 20px; margin-bottom: 8px; }
+ul { list-style: none; margin: 0; padding: 0; }
+.incident { border-top: 1px solid var(--line); padding: 18px 0; display: grid; gap: 14px; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+.incident > button { justify-self: start; }
+.state { font-weight: 600; }
+.diagnosis { display: grid; gap: 8px; }
+.cause { font-size: 18px; font-weight: 600; }
+.cause .quiet { font-size: 14px; font-weight: 400; }
+blockquote { margin: 0; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font: 13px/1.5 Consolas, ui-monospace, monospace; overflow-wrap: anywhere; }
+.verdict { font-weight: 600; }
+@media (max-width: 700px) { .incident { grid-template-columns: minmax(0, 1fr); } }
