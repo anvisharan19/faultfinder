@@ -41,7 +41,8 @@ def main(name: str) -> None:
         right += said == cause
         if said != cause:
             print(f"  {name}: expected {cause}, got {said} | {line[:110]}", flush=True)
-    print(f"{service[3] if service else 'Simple rules'}: {right} of {len(cases)} correct ({time.monotonic() - start:.0f}s)")
+    label = service[3] if service else "Simple rules"
+    print(f"{label}: {right} of {len(cases)} correct ({time.monotonic() - start:.0f}s)")
 
 
 if __name__ == "__main__":
