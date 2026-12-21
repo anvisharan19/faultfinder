@@ -24,6 +24,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS one_open_incident ON incidents (service, rule)
 CREATE TABLE IF NOT EXISTS diagnoses (
     incident_id integer PRIMARY KEY REFERENCES incidents (id) ON DELETE CASCADE,
     source      text NOT NULL,              -- 'ai' or 'rules'
+    model       text NOT NULL DEFAULT '',   -- which AI model answered
+    rules_cause text NOT NULL,              -- what the simple rules said, to compare with the AI
     cause       text NOT NULL,
     summary     text NOT NULL,
     evidence    text NOT NULL,

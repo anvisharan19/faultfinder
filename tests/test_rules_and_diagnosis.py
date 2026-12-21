@@ -54,8 +54,21 @@ def ai(monkeypatch):
 
 
 def test_good_ai_answer_is_used(ai):
-    source, d, note = ai(answer())
-    assert (source, d.cause, note) == ("ai", "database", "")
+    source, model, d, note = ai(answer())
+    assert (source, model, d.cause, note) == ("ai", config.GROQ_MODEL, "database", "")
+
+
+def test_second_ai_is_asked_when_the_first_fails(monkeypatch):
+    monkeypatch.setattr(config, "GROQ_API_KEY", "one")
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "two")
+
+    def fake(service, *_):
+        if service[0] == "Groq":
+            raise httpx.ConnectError("offline")
+        return answer()
+    monkeypatch.setattr(diagnose, "ask_ai", fake)
+    source, model, d, note = diagnose.diagnose([DB_LINE], "error_rate")
+    assert (source, model, d.cause) == ("ai", config.GEMINI_MODEL, "database") and "Groq" in note
 
 
 @pytest.mark.parametrize("reply", [
@@ -66,7 +79,7 @@ def test_good_ai_answer_is_used(ai):
     httpx.ConnectError("offline"),
 ])
 def test_bad_ai_answer_falls_back_to_rules(ai, reply):
-    source, d, note = ai(reply)
+    source, _, d, note = ai(reply)
     assert source == "rules" and d.cause == "database" and note
 
 

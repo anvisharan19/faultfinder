@@ -46,7 +46,7 @@ function Incident({ incident, onExplain }) {
       </div>
       {incident.cause ? (
         <div className="diagnosis">
-          <p className="cause">{CAUSES[incident.cause]} <span className="quiet">found by {incident.source === "ai" ? "AI" : "simple rules"}</span></p>
+          <p className="cause">{CAUSES[incident.cause]} <span className="quiet">found by {incident.source === "ai" ? `AI (${incident.model})` : "simple rules"}</span></p>
           <p>{incident.summary}</p>
           <blockquote>{incident.evidence}</blockquote>
           <p><strong>Check first:</strong> {incident.next_step}</p>

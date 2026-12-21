@@ -1,0 +1,22 @@
+[
+ ["database", "error_rate", "31x GET /invoices -> 500 in 44 ms: FATAL: remaining connection slots are reserved for non-replication superuser connections"],
+ ["database", "error_rate", "18x POST /signup -> 500 in 2003 ms: could not obtain lock on row in relation \"accounts\""],
+ ["database", "error_rate", "52x GET /feed -> 503 in 9 ms: MongoServerSelectionError: connect ECONNREFUSED 10.0.3.7:27017"],
+ ["database", "error_rate", "27x POST /orders -> 500 in 15 ms: ERROR: deadlock detected while updating tuple in stock"],
+ ["slow_dependency", "slow", "22x POST /ship -> 200 in 4100 ms: courier quote arrived after 4021 ms"],
+ ["slow_dependency", "slow", "14x GET /weather -> 200 in 2900 ms: waiting for forecast partner, 2.8 s"],
+ ["slow_dependency", "error_rate", "36x POST /pay -> 504 in 30000 ms: gave up on bank gateway, no reply within 30 s"],
+ ["slow_dependency", "slow", "19x GET /map -> 200 in 1900 ms: tile server responded in 1840 ms, normally 60 ms"],
+ ["code_bug", "error_rate", "40x GET /cart -> 500 in 6 ms: Cannot read properties of undefined (reading 'total')"],
+ ["code_bug", "error_rate", "25x GET /report -> 500 in 11 ms: ZeroDivisionError: division by zero in average_rating"],
+ ["code_bug", "error_rate", "33x POST /upload -> 500 in 8 ms: java.lang.ClassCastException: String cannot be cast to Integer"],
+ ["code_bug", "error_rate", "29x GET /users -> 500 in 5 ms: NameError: name 'usr' is not defined"],
+ ["bad_credentials", "error_rate", "44x POST /email -> 502 in 80 ms: mail service: 535 authentication failed, app password was revoked"],
+ ["bad_credentials", "error_rate", "17x POST /sms -> 502 in 95 ms: SMS provider says signature does not match, client secret rotated on 1 December"],
+ ["bad_credentials", "error_rate", "38x GET /files -> 500 in 60 ms: AccessDenied: The security token included in the request is invalid"],
+ ["bad_credentials", "error_rate", "21x POST /pay -> 502 in 70 ms: gateway: merchant is not authenticated, certificate no longer valid"],
+ ["unknown", "error_rate", "26x GET /home -> 500 in 14 ms: (no message)"],
+ ["unknown", "error_rate", "19x GET /search -> 500 in 21 ms: something went wrong"],
+ ["unknown", "slow", "23x GET /profile -> 200 in 1500 ms: (no message)"],
+ ["unknown", "error_rate", "20x POST /form -> 500 in 9 ms: request 7f31 ended with an error"]
+]

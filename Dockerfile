@@ -21,6 +21,7 @@ COPY scripts ./scripts
 CMD ["sh", "-c", "ruff check . && pytest -q"]
 
 FROM base AS final
+COPY scripts ./scripts
 COPY --from=web /web/dist ./web/dist
 USER nobody
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

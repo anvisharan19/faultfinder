@@ -1,7 +1,7 @@
 import os
 
 os.environ["INGEST_KEYS"] = "demo-shop:shop-key,billing:billing-key"
-os.environ["GROQ_API_KEY"] = ""  # tests never call the real AI service
+os.environ["GROQ_API_KEY"] = os.environ["GEMINI_API_KEY"] = ""  # tests never call a real AI service
 os.environ.setdefault("DATABASE_URL", "postgresql://faultfinder:dev-only@localhost:5433/faultfinder_test")
 os.environ.setdefault("REDIS_URL", "redis://localhost:6380/9")
 

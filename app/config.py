@@ -16,6 +16,8 @@ CLOSE_AT = 0.5          # an incident closes only below half the limit, so it ca
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 SHOP_URL = os.getenv("SHOP_URL", "")    # empty switches the "Break it" drills off
 

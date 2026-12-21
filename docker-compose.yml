@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_USER: faultfinder
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev-only}
-    ports: ["127.0.0.1:5433:5432"]
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5433}:5432"]
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./scripts/create_test_db.sql:/docker-entrypoint-initdb.d/test.sql:ro
@@ -13,7 +13,7 @@ services:
   redis:
     image: redis:7-alpine
     command: redis-server --appendonly yes    # keeps waiting logs if Redis restarts
-    ports: ["127.0.0.1:6380:6379"]
+    ports: ["127.0.0.1:${REDIS_PORT:-6380}:6379"]
     volumes: [redisdata:/data]
     healthcheck: {test: redis-cli ping, interval: 2s, retries: 30}
 
@@ -26,8 +26,10 @@ services:
       INGEST_KEYS: ${INGEST_KEYS:-demo-shop:dev-only-key}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       SHOP_URL: http://shop:9000
-    ports: ["127.0.0.1:8090:8000"]
+    ports: ["127.0.0.1:${PORT:-8090}:8000"]
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}

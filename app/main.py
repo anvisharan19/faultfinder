@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from app import config
 from app.db import create_tables, make_pool
-from app.diagnose import collect_evidence, diagnose
+from app.diagnose import by_rules, collect_evidence, diagnose
 
 # Each planned fault and the cause a good diagnosis should name.
 FAULTS = {"database_down": "database", "slow_payments": "slow_dependency",
@@ -131,7 +131,7 @@ def series(conn: Db, service: str, minutes: Annotated[int, Query(ge=1, le=60)] =
            GROUP BY steps.t ORDER BY steps.t""", {"m": minutes, "s": service}).fetchall()
 
 
-INCIDENTS = """SELECT i.*, d.source, d.cause, d.summary, d.evidence, d.next_step, d.note,
+INCIDENTS = """SELECT i.*, d.source, d.model, d.rules_cause, d.cause, d.summary, d.evidence, d.next_step, d.note,
                       k.fault AS real_fault, k.cause AS real_cause
                FROM incidents i LEFT JOIN diagnoses d ON d.incident_id = i.id
                LEFT JOIN LATERAL (SELECT fault, cause FROM drills
@@ -161,11 +161,13 @@ def explain(incident_id: int, request: Request):
         if incident["cause"]:
             return show(incident)
         lines = collect_evidence(conn, incident)
-    source, d, note = diagnose(lines, incident["rule"])  # no database connection is held during the AI call
+    source, model, d, note = diagnose(lines, incident["rule"])  # no database connection is held during the AI call
     with pool.connection() as conn:
-        conn.execute("""INSERT INTO diagnoses (incident_id, source, cause, summary, evidence, next_step, note)
-                        VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""",
-                     (incident_id, source, d.cause, d.summary, d.evidence, d.next_step, note))
+        conn.execute("""INSERT INTO diagnoses (incident_id, source, model, rules_cause, cause, summary, evidence,
+                                               next_step, note)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""",
+                     (incident_id, source, model, by_rules(lines, incident["rule"]).cause, d.cause,
+                      d.summary, d.evidence, d.next_step, note))
         return show(conn.execute(INCIDENTS + "WHERE i.id = %s", (incident_id,)).fetchone())
 
 
