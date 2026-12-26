@@ -8,7 +8,9 @@
 When an API starts failing, most monitors only say *that* it broke. A developer still has to read through the logs to
 find the reason. FaultFinder does that first look. It names the likely cause and shows the log line that proves it.
 
-![FaultFinder dashboard showing an incident, its cause and the matching log line](docs/dashboard.jpg)
+![A surprise fault is switched on, an incident opens, and the AI names the cause and quotes the matching log line](docs/demo.gif)
+
+*A real run on the demo shop, with the waiting shortened. The pink circles mark the clicks.*
 
 ## Does it get the cause right? Break something and see
 
